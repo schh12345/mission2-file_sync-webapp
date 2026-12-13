@@ -44,7 +44,7 @@ export default function Layout({
 
           <div className="row-gap">
             <span className="badge">
-              {user.username} ({user.role} · {user.department})
+              {user.username} ({user.role})
             </span>
 
             <button

@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { api, getToken, setToken } from './api';
-import Layout from './components/Layout';
-import FilesPage from './pages/FilesPage';
-import LoginPage from './pages/LoginPage';
-import PermissionsPage from './pages/PermissionsPage';
-import ServersPage from './pages/ServersPage';
+import { useCallback, useEffect, useState } from "react";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { api, getToken, setToken } from "./api";
+import Layout from "./components/Layout";
+import FilesPage from "./pages/FilesPage";
+import LoginPage from "./pages/LoginPage";
+import PermissionsPage from "./pages/PermissionsPage";
+import ServersPage from "./pages/ServersPage";
 
 export default function App() {
   const navigate = useNavigate();
@@ -21,31 +21,39 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState(null);
 
-  const notifyErr = useCallback((text) => setBanner({ type: 'err', text }), []);
+  const notifyErr = useCallback((text) => setBanner({ type: "err", text }), []);
 
-  const refreshAll = useCallback(async (u) => {
-    try {
-      const [srvList, folderList, uList] = await Promise.all([
-        api.servers(),
-        api.folders(),
-        u.role === 'admin' ? api.users() : Promise.resolve([]),
-      ]);
-      setServers(srvList);
-      setFolders(folderList);
-      setUsersList(uList);
-      setSelectedFolder((prev) => (prev && folderList.find((f) => f.id === prev.id)) || folderList[0] || null);
-    } catch (err) {
-      notifyErr(err.message);
-    }
+  const refreshAll = useCallback(
+    async (u) => {
+      try {
+        const [srvList, folderList, uList] = await Promise.all([
+          api.servers(),
+          api.folders(),
+          u.role === "admin" ? api.users() : Promise.resolve([]),
+        ]);
+        setServers(srvList);
+        setFolders(folderList);
+        setUsersList(uList);
+        setSelectedFolder(
+          (prev) =>
+            (prev && folderList.find((f) => f.id === prev.id)) ||
+            folderList[0] ||
+            null,
+        );
+      } catch (err) {
+        notifyErr(err.message);
+      }
 
-    // Inspect storage nodes via SSH in the background so slow/offline nodes never block UI
-    setInspecting(true);
-    api
-      .inspectServers()
-      .then(setInspections)
-      .catch(() => {})
-      .finally(() => setInspecting(false));
-  }, [notifyErr]);
+      // Inspect storage nodes via SSH in the background so slow/offline nodes never block UI
+      setInspecting(true);
+      api
+        .inspectServers()
+        .then(setInspections)
+        .catch(() => {})
+        .finally(() => setInspecting(false));
+    },
+    [notifyErr],
+  );
 
   useEffect(() => {
     if (!getToken()) {
@@ -66,7 +74,7 @@ export default function App() {
     setToken(res.token);
     setUser(res.user);
     await refreshAll(res.user);
-    navigate('/files');
+    navigate("/files");
   };
 
   const handleLogout = () => {
@@ -74,15 +82,18 @@ export default function App() {
     setUser(null);
     setSelectedFolder(null);
     setBanner(null);
-    navigate('/login');
+    navigate("/login");
   };
 
-  const handleCreateFolder = async (name, department, userIds) => {
+  const handleCreateFolder = async (name, userIds) => {
     if (!user) return;
     setBusy(true);
     try {
-      const res = await api.createFolder(name, department, userIds);
-      setBanner({ type: 'ok', text: `Created "${res.folder.path}" on Server #2, #3, and #4.` });
+      const res = await api.createFolder(name, "", userIds);
+      setBanner({
+        type: "ok",
+        text: `Created "${res.folder.path}"`,
+      });
       await refreshAll(user);
       setSelectedFolder(res.folder);
     } catch (err) {
@@ -97,7 +108,10 @@ export default function App() {
     setBusy(true);
     try {
       const res = await api.uploadFile(folderId, file);
-      setBanner({ type: 'ok', text: `Uploaded "${res.file.name}" (v${res.file.version}) to #2, #3, and #4.` });
+      setBanner({
+        type: "ok",
+        text: `Uploaded "${res.file.name}"`,
+      });
       await refreshAll(user);
     } catch (err) {
       notifyErr(err.message);
@@ -111,7 +125,7 @@ export default function App() {
     setBusy(true);
     try {
       const res = await api.deleteFile(file.id);
-      setBanner({ type: 'ok', text: res.message });
+      setBanner({ type: "ok", text: res.message });
       await refreshAll(user);
     } catch (err) {
       notifyErr(err.message);
@@ -125,7 +139,7 @@ export default function App() {
     setBusy(true);
     try {
       const res = await api.syncAll();
-      setBanner({ type: 'ok', text: res.message });
+      setBanner({ type: "ok", text: res.message });
       await refreshAll(user);
     } catch (err) {
       notifyErr(err.message);
@@ -134,12 +148,12 @@ export default function App() {
     }
   };
 
-  const handleAssignFolder = async (folderId, department, userIds) => {
+  const handleAssignFolder = async (folderId, userIds) => {
     if (!user) return;
     setBusy(true);
     try {
-      await api.assignFolder(folderId, department, userIds);
-      setBanner({ type: 'ok', text: 'Updated folder permissions in Server #6.' });
+      await api.assignFolder(folderId, "", userIds);
+      setBanner({ type: "ok", text: "Updated folder permissions." });
       await refreshAll(user);
     } catch (err) {
       notifyErr(err.message);
@@ -158,7 +172,16 @@ export default function App() {
 
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/files" replace /> : <LoginPage onLogin={handleLogin} />} />
+      <Route
+        path="/login"
+        element={
+          user ? (
+            <Navigate to="/files" replace />
+          ) : (
+            <LoginPage onLogin={handleLogin} />
+          )
+        }
+      />
 
       <Route
         element={
@@ -196,11 +219,20 @@ export default function App() {
             ) : null
           }
         />
-        <Route path="/servers" element={<ServersPage servers={servers} inspections={inspections} inspecting={inspecting} />} />
+        <Route
+          path="/servers"
+          element={
+            <ServersPage
+              servers={servers}
+              inspections={inspections}
+              inspecting={inspecting}
+            />
+          }
+        />
         <Route
           path="/permissions"
           element={
-            user?.role === 'admin' ? (
+            user?.role === "admin" ? (
               <PermissionsPage
                 folders={folders}
                 usersList={usersList}
@@ -214,7 +246,10 @@ export default function App() {
         />
       </Route>
 
-      <Route path="*" element={<Navigate to={user ? '/files' : '/login'} replace />} />
+      <Route
+        path="*"
+        element={<Navigate to={user ? "/files" : "/login"} replace />}
+      />
     </Routes>
   );
 }

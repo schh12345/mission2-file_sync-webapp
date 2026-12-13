@@ -21,7 +21,6 @@ export default function FilesPage({
 }) {
   const [files, setFiles] = useState([]);
   const [newName, setNewName] = useState("");
-  const [newDept, setNewDept] = useState("IT");
   const [newUserIds, setNewUserIds] = useState([]);
 
   useEffect(() => {
@@ -53,7 +52,7 @@ export default function FilesPage({
   const handleCreate = async (e) => {
     e.preventDefault();
     if (!newName.trim()) return;
-    await onCreateFolder(newName.trim(), newDept, newUserIds);
+    await onCreateFolder(newName.trim(), newUserIds);
     setNewName("");
     setNewUserIds([]);
   };
@@ -104,15 +103,6 @@ export default function FilesPage({
               onChange={(e) => setNewName(e.target.value)}
               placeholder="e.g. Private folder"
             />
-            <select
-              value={newDept}
-              onChange={(e) => setNewDept(e.target.value)}
-            >
-              <option value="">No Department</option>
-              <option value="IT">Dept: IT</option>
-              <option value="HR">Dept: HR</option>
-              <option value="Operations">Dept: Operations</option>
-            </select>
             <div className="checkbox-row">
               {usersList
                 .filter((u) => u.role !== "admin")
@@ -150,9 +140,7 @@ export default function FilesPage({
               >
                 <span>{f.path}</span>
                 <span className="subtitle">
-                  {[f.department, ...(f.assigned_users || [])]
-                    .filter(Boolean)
-                    .join(", ") || "Admin"}
+                  {(f.assigned_users || []).join(", ") || "Admin"}
                 </span>
               </button>
             ))
@@ -227,7 +215,7 @@ export default function FilesPage({
                         onClick={() => handleDeleteClick(f)}
                         disabled={busy}
                       >
-                        Remove (#2 &amp; #3)
+                        Remove
                       </button>
                     </td>
                   </tr>

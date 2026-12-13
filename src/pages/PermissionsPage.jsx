@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 function FolderPermissionRow({ folder, normalUsers, busy, onSave }) {
-  const [dept, setDept] = useState(folder.department || '');
   const [userIds, setUserIds] = useState(() =>
     normalUsers.filter((u) => (folder.assigned_users || []).includes(u.username)).map((u) => u.id),
   );
@@ -15,19 +14,11 @@ function FolderPermissionRow({ folder, normalUsers, busy, onSave }) {
       <td><strong>{folder.path}</strong></td>
       <td>{folder.owner_name}</td>
       <td>
-        <select value={dept} onChange={(e) => setDept(e.target.value)}>
-          <option value="">No Department</option>
-          <option value="IT">IT</option>
-          <option value="HR">HR</option>
-          <option value="Operations">Operations</option>
-        </select>
-      </td>
-      <td>
         <div className="checkbox-row">
           {normalUsers.map((u) => (
             <label key={u.id}>
               <input type="checkbox" checked={userIds.includes(u.id)} onChange={() => toggle(u.id)} />
-              {u.username} ({u.department})
+              {u.username}
             </label>
           ))}
         </div>
@@ -37,7 +28,7 @@ function FolderPermissionRow({ folder, normalUsers, busy, onSave }) {
           type="button"
           className="btn btn-primary"
           disabled={busy}
-          onClick={() => onSave(folder.id, dept, userIds)}
+          onClick={() => onSave(folder.id, userIds)}
         >
           Save
         </button>
@@ -52,8 +43,8 @@ export default function PermissionsPage({ folders, usersList, busy, onAssignFold
   return (
     <section className="card stack">
       <div>
-        <h2>Folder Permissions (user_folders &amp; Department)</h2>
-        <p className="subtitle">Assign departments or specific normal users to each folder</p>
+        <h2>Folder Permissions</h2>
+        <p className="subtitle">Assign users to each folder</p>
       </div>
 
       {folders.length === 0 ? (
@@ -67,15 +58,14 @@ export default function PermissionsPage({ folders, usersList, busy, onAssignFold
               <tr>
                 <th>Folder</th>
                 <th>Owner</th>
-                <th>Department</th>
-                <th>Linked Users (user_folders)</th>
+                <th>Assigned Users</th>
                 <th className="align-right">Action</th>
               </tr>
             </thead>
             <tbody>
               {folders.map((folder) => (
                 <FolderPermissionRow
-                  key={`${folder.id}-${folder.department}-${(folder.assigned_users || []).join(',')}`}
+                  key={`${folder.id}-${(folder.assigned_users || []).join(',')}`}
                   folder={folder}
                   normalUsers={normalUsers}
                   busy={busy}
